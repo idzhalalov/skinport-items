@@ -5,7 +5,24 @@ import (
 	"net/http"
 )
 
-func getItems(w http.ResponseWriter, r *http.Request) {
+type Handler struct {
+	ServiceContainer *HandlerServiceContainer
+}
+
+type HandlerServiceContainer struct {
+	ItemsService   interface{}
+	BalanceService interface{}
+}
+
+func NewAppHandler(services *HandlerServiceContainer) *Handler {
+	return &Handler{
+		ServiceContainer: services,
+	}
+}
+
+func (h *Handler) Items(w http.ResponseWriter, r *http.Request) {
+	// todo HTTP method matching
+
 	// get the service
 
 	// do the job
@@ -14,7 +31,8 @@ func getItems(w http.ResponseWriter, r *http.Request) {
 	json.NewEncoder(w).Encode("items: []")
 }
 
-func getBalance(w http.ResponseWriter, r *http.Request) {
+func (h *Handler) Balance(w http.ResponseWriter, r *http.Request) {
+	// todo HTTP method matching
 
 	w.Header().Add("Content-Type", "application/json")
 	json.NewEncoder(w).Encode("user_id: 1")
