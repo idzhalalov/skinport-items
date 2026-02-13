@@ -25,7 +25,7 @@ func (h *Handler) Items(w http.ResponseWriter, r *http.Request) {
 	// todo HTTP method matching
 
 	itemsSrv := h.ServiceContainer.ItemsService
-	res, err := itemsSrv.Get(4)
+	res, err := itemsSrv.Get(0, "", true) // todo <- cfg - currently all param are Skin Port defaults
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 	}

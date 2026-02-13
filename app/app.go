@@ -15,8 +15,9 @@ func Run(ctx context.Context) {
 
 	mux := http.NewServeMux()
 
-	itemsService := &adapters.ItemsSkinportMock{
-		BaseUrl: "foobar",
+	itemsService := &adapters.ItemsSkinportMock{ // todo -> bootstrap
+		BaseUrl:        "foobar", // todo <- cfg <- .env
+		ApiVersionPath: "/api/v1",
 	}
 
 	h := NewAppHandler(
@@ -26,11 +27,11 @@ func Run(ctx context.Context) {
 		})
 
 	// todo add supported methods explicitly
-	mux.HandleFunc("/items", h.Items)
-	mux.HandleFunc("/balance", h.Balance)
+	mux.HandleFunc("/api/v1/items", h.Items)
+	mux.HandleFunc("/api/v1/balance", h.Balance)
 
 	server := http.Server{
-		Addr:    ":8080",
+		Addr:    ":8080", // todo <- cfg <- .env
 		Handler: mux,
 	}
 

@@ -50,3 +50,4 @@ intentionally kept out of this doc
 - Ensure atomic withdrawals (no negative balance etc)
 - Cache
 - check against the task reqs 
+- (!) Take into account the Skinport rate limit
