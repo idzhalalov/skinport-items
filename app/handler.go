@@ -3,19 +3,19 @@ package app
 import (
 	"encoding/json"
 	"net/http"
-	"user_items/internal/ports"
+	"user_items/internal/services"
 )
 
 type Handler struct {
-	ServiceContainer *HandlerServiceContainer
+	ServiceContainer *HandlerServicesContainer
 }
 
-type HandlerServiceContainer struct {
-	ItemsService   ports.Items
+type HandlerServicesContainer struct {
+	ItemsService   *services.ItemsService
 	BalanceService interface{}
 }
 
-func NewAppHandler(services *HandlerServiceContainer) *Handler {
+func NewAppHandler(services *HandlerServicesContainer) *Handler {
 	return &Handler{
 		ServiceContainer: services,
 	}
@@ -25,7 +25,7 @@ func (h *Handler) Items(w http.ResponseWriter, r *http.Request) {
 	// todo HTTP method matching
 
 	itemsSrv := h.ServiceContainer.ItemsService
-	res, err := itemsSrv.Get(0, "", true) // todo <- cfg - currently all param are Skin Port defaults
+	res, err := itemsSrv.Get()
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 	}

@@ -1,6 +1,6 @@
 package item
 
-type Item struct {
+type SkinportItem struct {
 	MarketHashName string  `json:"market_hash_name"`
 	Currency       string  `json:"currency"`
 	SuggestedPrice float64 `json:"suggested_price"`
@@ -15,4 +15,12 @@ type Item struct {
 	UpdatedAt      int64   `json:"updated_at"`
 }
 
-type Items []Item
+type Items []SkinportItem
+
+type ResponseItem struct {
+	SkinportItem
+	MinTradeablePrice    float64 `json:"min_tradeable_price"`
+	MinNonTradeablePrice float64 `json:"min_non_tradeable_price"`
+}
+
+type ResponseItems []ResponseItem

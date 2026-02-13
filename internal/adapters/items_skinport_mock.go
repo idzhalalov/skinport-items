@@ -30,7 +30,7 @@ func (isp *ItemsSkinportMock) Get(appId int64, cur string, tradeAble bool) (item
 	for i := 0; i < count; i++ {
 		basePrice := float64(r.Intn(2000)+500) / 100 // 5.00 – 25.00
 
-		items = append(items, item.Item{
+		items = append(items, item.SkinportItem{
 			MarketHashName: names[r.Intn(len(names))],
 			Currency:       "EUR",
 			SuggestedPrice: basePrice,

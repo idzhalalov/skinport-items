@@ -6,6 +6,7 @@ import (
 	"log"
 	"net/http"
 	"user_items/internal/adapters"
+	"user_items/internal/services"
 )
 
 func Run(ctx context.Context) {
@@ -15,13 +16,16 @@ func Run(ctx context.Context) {
 
 	mux := http.NewServeMux()
 
-	itemsService := &adapters.ItemsSkinportMock{ // todo -> bootstrap
-		BaseUrl:        "foobar", // todo <- cfg <- .env
-		ApiVersionPath: "/api/v1",
-	}
+	itemsService := services.NewItemsService(
+		500,
+		nil,
+		&adapters.ItemsSkinportMock{ // todo -> bootstrap
+			BaseUrl:        "foobar", // todo <- cfg <- .env
+			ApiVersionPath: "/api/v1",
+		})
 
 	h := NewAppHandler(
-		&HandlerServiceContainer{
+		&HandlerServicesContainer{
 			ItemsService:   itemsService,
 			BalanceService: nil,
 		})
