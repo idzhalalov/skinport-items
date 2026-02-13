@@ -3,6 +3,7 @@ package app
 import (
 	"encoding/json"
 	"net/http"
+	"user_items/internal/ports"
 )
 
 type Handler struct {
@@ -10,7 +11,7 @@ type Handler struct {
 }
 
 type HandlerServiceContainer struct {
-	ItemsService   interface{}
+	ItemsService   ports.Items
 	BalanceService interface{}
 }
 
@@ -23,12 +24,14 @@ func NewAppHandler(services *HandlerServiceContainer) *Handler {
 func (h *Handler) Items(w http.ResponseWriter, r *http.Request) {
 	// todo HTTP method matching
 
-	// get the service
-
-	// do the job
+	itemsSrv := h.ServiceContainer.ItemsService
+	res, err := itemsSrv.Get(4)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+	}
 
 	w.Header().Add("Content-Type", "application/json")
-	json.NewEncoder(w).Encode("items: []")
+	json.NewEncoder(w).Encode(res)
 }
 
 func (h *Handler) Balance(w http.ResponseWriter, r *http.Request) {

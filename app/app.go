@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"log"
 	"net/http"
+	"user_items/internal/adapters"
 )
 
 func Run(ctx context.Context) {
@@ -13,9 +14,14 @@ func Run(ctx context.Context) {
 	// todo init db con
 
 	mux := http.NewServeMux()
+
+	itemsService := &adapters.ItemsSkinportMock{
+		BaseUrl: "foobar",
+	}
+
 	h := NewAppHandler(
 		&HandlerServiceContainer{
-			ItemsService:   nil,
+			ItemsService:   itemsService,
 			BalanceService: nil,
 		})
 
