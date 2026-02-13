@@ -9,10 +9,12 @@ import (
 
 func Run(ctx context.Context) {
 	// todo app.cfg
+
 	// todo init db con
 
 	mux := http.NewServeMux()
 
+	// todo add supported methods explicitly
 	mux.HandleFunc("/items", getItems)
 	mux.HandleFunc("/balance", getBalance)
 
