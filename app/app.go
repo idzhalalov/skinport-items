@@ -29,8 +29,8 @@ func Run(ctx context.Context) {
 
 	h := NewAppHandler(
 		&HandlerServicesContainer{
-			ItemsService:   itemsService,
-			BalanceService: balanceRepo,
+			itemsService:   itemsService,
+			balanceService: balanceRepo,
 		})
 
 	// todo add supported methods explicitly

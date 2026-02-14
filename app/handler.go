@@ -8,17 +8,17 @@ import (
 )
 
 type Handler struct {
-	ServiceContainer *HandlerServicesContainer
+	serviceContainer *HandlerServicesContainer
 }
 
 type HandlerServicesContainer struct {
-	ItemsService   *services.ItemsService
-	BalanceService *services.BalanceService
+	itemsService   *services.ItemsService
+	balanceService *services.BalanceService
 }
 
 func NewAppHandler(services *HandlerServicesContainer) *Handler {
 	return &Handler{
-		ServiceContainer: services,
+		serviceContainer: services,
 	}
 }
 
@@ -34,7 +34,7 @@ func (h *Handler) Items(w http.ResponseWriter, r *http.Request) {
 	// todo HTTP method matching
 
 	// http GET
-	res, err := h.ServiceContainer.ItemsService.Get()
+	res, err := h.serviceContainer.itemsService.Get()
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 	}
@@ -47,24 +47,24 @@ func (h *Handler) Balance(w http.ResponseWriter, r *http.Request) {
 	// todo HTTP method matching
 
 	// http POST
-	err := h.ServiceContainer.BalanceService.ValidateIdempotencyKey(r)
+	err := h.serviceContainer.balanceService.ValidateIdempotencyKey(r)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusBadRequest)
 		return
 	}
-	req, err := h.ServiceContainer.BalanceService.FromRequest(r)
-	if err != nil {
-		http.Error(w, err.Error(), http.StatusBadRequest)
-		return
-	}
-
-	amountCents, err := h.ServiceContainer.BalanceService.ToCents(req.Amount)
+	req, err := h.serviceContainer.balanceService.FromRequest(r)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusBadRequest)
 		return
 	}
 
-	newBalanceCents, err := h.ServiceContainer.BalanceService.Withdraw(req.UserId, amountCents)
+	amountCents, err := h.serviceContainer.balanceService.ToCents(req.Amount)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+
+	newBalanceCents, err := h.serviceContainer.balanceService.Withdraw(req.UserId, amountCents)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusBadRequest)
 		return
@@ -75,7 +75,7 @@ func (h *Handler) Balance(w http.ResponseWriter, r *http.Request) {
 		Type:       req.Type,
 		Amount:     req.Amount,
 		Currency:   req.Currency,
-		NewBalance: h.ServiceContainer.BalanceService.FromCents(newBalanceCents),
+		NewBalance: h.serviceContainer.balanceService.FromCents(newBalanceCents),
 	}
 
 	w.Header().Add("Content-Type", "application/json")

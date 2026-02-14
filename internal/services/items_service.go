@@ -9,21 +9,21 @@ import (
 type ItemsService struct {
 	CacheTTL      time.Duration
 	CacheStorage  interface{}
-	ItemsProvider ports.ItemsProvider
+	itemsProvider ports.ItemsProvider
 }
 
 func NewItemsService(cacheTTL time.Duration, cache interface{}, storageProvider ports.ItemsProvider) *ItemsService {
 	return &ItemsService{
 		CacheTTL:      cacheTTL,
 		CacheStorage:  cache,
-		ItemsProvider: storageProvider,
+		itemsProvider: storageProvider,
 	}
 }
 
 func (s *ItemsService) Get() ([]item.ResponseItem, error) {
 	// todo cache -> hit/miss
 
-	resp, err := s.ItemsProvider.Get(0, "", true) // todo <- cfg - currently all param are Skin Port defaults
+	resp, err := s.itemsProvider.Get(0, "", true) // todo <- cfg - currently all param are Skin Port defaults
 	if err != nil {
 		return nil, err // todo consider typed errors so that the handler would know which of 400/500 to return
 	}
