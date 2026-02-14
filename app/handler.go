@@ -34,7 +34,7 @@ func (h *Handler) Items(w http.ResponseWriter, r *http.Request) {
 	// todo HTTP method matching
 
 	// http GET
-	res, err := h.serviceContainer.itemsService.Get()
+	res, err := h.serviceContainer.itemsService.Get(r.Context())
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 	}

@@ -16,13 +16,18 @@ func Run(ctx context.Context) {
 
 	mux := http.NewServeMux()
 
+	itemsProv := adapters.NewItemsSkinportMock(
+		adapters.SkinportConfig{
+			BaseURL:   "",
+			AppID:     "",
+			Currency:  "",
+			TradeAble: "",
+		})
 	itemsService := services.NewItemsService(
 		500,
 		nil,
-		&adapters.ItemsSkinportMock{ // todo -> bootstrap
-			BaseUrl:        "foobar", // todo <- cfg <- .env
-			ApiVersionPath: "/api/v1",
-		})
+		itemsProv,
+	)
 	balanceRepo := services.NewBalanceService(
 		&adapters.MockBalanceRepository{},
 	)

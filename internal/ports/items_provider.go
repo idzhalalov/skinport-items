@@ -1,7 +1,10 @@
 package ports
 
-import "user_items/internal/domain/item"
+import (
+	"context"
+	"user_items/internal/domain/item"
+)
 
 type ItemsProvider interface {
-	Get(appId int64, cur string, tradeAble bool) (item.Items, error)
+	Get(c context.Context) (item.Items, error)
 }

@@ -1,17 +1,21 @@
 package adapters
 
 import (
+	"context"
 	"math/rand"
 	"time"
 	"user_items/internal/domain/item"
 )
 
 type ItemsSkinportMock struct {
-	BaseUrl        string
-	ApiVersionPath string
+	cfg SkinportConfig
 }
 
-func (isp *ItemsSkinportMock) Get(appId int64, cur string, tradeAble bool) (item.Items, error) {
+func NewItemsSkinportMock(cfg SkinportConfig) *ItemsSkinportMock {
+	return &ItemsSkinportMock{cfg: cfg}
+}
+
+func (isp *ItemsSkinportMock) Get(c context.Context) (item.Items, error) {
 	r := rand.New(rand.NewSource(time.Now().UnixNano()))
 
 	names := []string{

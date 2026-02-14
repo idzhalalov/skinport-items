@@ -1,6 +1,7 @@
 package services
 
 import (
+	"context"
 	"time"
 	"user_items/internal/domain/item"
 	"user_items/internal/ports"
@@ -12,18 +13,18 @@ type ItemsService struct {
 	itemsProvider ports.ItemsProvider
 }
 
-func NewItemsService(cacheTTL time.Duration, cache interface{}, storageProvider ports.ItemsProvider) *ItemsService {
+func NewItemsService(cacheTTL time.Duration, cacheProvider interface{}, ip ports.ItemsProvider) *ItemsService {
 	return &ItemsService{
 		CacheTTL:      cacheTTL,
-		CacheStorage:  cache,
-		itemsProvider: storageProvider,
+		CacheStorage:  cacheProvider,
+		itemsProvider: ip,
 	}
 }
 
-func (s *ItemsService) Get() ([]item.ResponseItem, error) {
+func (s *ItemsService) Get(c context.Context) ([]item.ResponseItem, error) {
 	// todo cache -> hit/miss
 
-	resp, err := s.itemsProvider.Get(0, "", true) // todo <- cfg - currently all param are Skin Port defaults
+	resp, err := s.itemsProvider.Get(c)
 	if err != nil {
 		return nil, err // todo consider typed errors so that the handler would know which of 400/500 to return
 	}
