@@ -18,9 +18,9 @@ type SkinportItem struct {
 type Items []SkinportItem
 
 type ResponseItem struct {
-	SkinportItem
-	MinTradeablePrice    float64 `json:"min_tradeable_price"`
-	MinNonTradeablePrice float64 `json:"min_non_tradeable_price"`
+	Item                 SkinportItem `json:"item"`
+	MinTradeablePrice    float64      `json:"min_tradeable_price"`
+	MinNonTradeablePrice float64      `json:"min_non_tradeable_price"`
 }
 
 type ResponseItems []ResponseItem

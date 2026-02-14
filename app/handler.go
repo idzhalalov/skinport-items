@@ -24,8 +24,7 @@ func NewAppHandler(services *HandlerServicesContainer) *Handler {
 func (h *Handler) Items(w http.ResponseWriter, r *http.Request) {
 	// todo HTTP method matching
 
-	itemsSrv := h.ServiceContainer.ItemsService
-	res, err := itemsSrv.Get()
+	res, err := h.ServiceContainer.ItemsService.Get()
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 	}

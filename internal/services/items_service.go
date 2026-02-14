@@ -20,19 +20,28 @@ func NewItemsService(cacheTTL time.Duration, cache interface{}, storageProvider 
 	}
 }
 
-func (s *ItemsService) Get() (item.Items, error) {
+func (s *ItemsService) Get() ([]item.ResponseItem, error) {
 	// todo cache -> hit/miss
 
-	res, err := s.ItemsProvider.Get(0, "", true) // todo <- cfg - currently all param are Skin Port defaults
+	resp, err := s.ItemsProvider.Get(0, "", true) // todo <- cfg - currently all param are Skin Port defaults
 	if err != nil {
 		return nil, err // todo consider typed errors so that the handler would know which of 400/500 to return
 	}
 
-	// todo to res -> ToItemResponse -> res -> cache
-
-	return res, nil
+	r, _ := s.ToItemResponse(resp)
+	return r, nil
 }
 
-func (s *ItemsService) ToItemResponse(items item.Items) (item.ResponseItems, error) {
-	return nil, nil
+func (s *ItemsService) ToItemResponse(items item.Items) ([]item.ResponseItem, error) {
+	r := make([]item.ResponseItem, 0, len(items))
+
+	for _, it := range items {
+		r = append(r, item.ResponseItem{
+			Item:                 it,
+			MinTradeablePrice:    41.232, // todo Item min price placeholder
+			MinNonTradeablePrice: 40.232,
+		})
+	}
+
+	return r, nil
 }
