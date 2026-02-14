@@ -89,3 +89,9 @@ func (s *BalanceService) ToCents(amount float64) (int64, error) {
 func (s *BalanceService) FromCents(cents int64) float64 {
 	return float64(cents) / centsMultiplier
 }
+
+func (s *BalanceService) Withdraw(userId int, amountCents int64) (int64, error) {
+	// todo implement through the adapter
+
+	return 123123, nil
+}

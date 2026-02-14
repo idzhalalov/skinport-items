@@ -27,6 +27,7 @@ type BalanceService interface {
 	ValidateIdempotencyKey(r *http.Request) error
 	ToCents(amount float64) (int64, error)
 	FromCents(cents int64) float64
+	Withdraw(userId int, amountCents int64) (int64, error)
 }
 
 func (h *Handler) Items(w http.ResponseWriter, r *http.Request) {
@@ -63,10 +64,20 @@ func (h *Handler) Balance(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// todo withdraw
+	newBalanceCents, err := h.ServiceContainer.BalanceService.Withdraw(req.UserId, amountCents)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
 
-	// todo from cents
+	res := balance.WithdrawResponse{
+		UserId:     req.UserId,
+		Type:       req.Type,
+		Amount:     req.Amount,
+		Currency:   req.Currency,
+		NewBalance: h.ServiceContainer.BalanceService.FromCents(newBalanceCents),
+	}
 
 	w.Header().Add("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(req)
+	json.NewEncoder(w).Encode(res)
 }
