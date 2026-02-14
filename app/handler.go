@@ -25,7 +25,7 @@ func NewAppHandler(services *HandlerServicesContainer) *Handler {
 type BalanceService interface {
 	//Withdraw()
 	FromRequest(r *http.Request) (balance.WithdrawRequest, error)
-	//NewIdempotencyKey()
+	ValidateIdempotencyKey(r *http.Request) error
 	//CheckIdempotencyKey()
 }
 
@@ -46,10 +46,22 @@ func (h *Handler) Balance(w http.ResponseWriter, r *http.Request) {
 	// todo HTTP method matching
 
 	// http POST
+	err := h.ServiceContainer.BalanceService.ValidateIdempotencyKey(r)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
 	req, err := h.ServiceContainer.BalanceService.FromRequest(r)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
 	}
+
+	// todo to cents
+
+	// todo withdraw
+
+	// todo from cents
 
 	w.Header().Add("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(req)

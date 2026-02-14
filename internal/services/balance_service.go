@@ -57,3 +57,14 @@ func (service *BalanceService) validate(req *balance.WithdrawRequest) error {
 
 	return nil
 }
+
+func (service *BalanceService) ValidateIdempotencyKey(r *http.Request) error {
+	key := r.Header.Get("Idempotency-Key")
+	if key == "" {
+		return fmt.Errorf("missing Idempotency-Key header")
+	}
+
+	// todo implement here: check, races etc
+
+	return nil
+}
