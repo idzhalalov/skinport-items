@@ -9,10 +9,10 @@ import (
 type ItemsService struct {
 	CacheTTL      time.Duration
 	CacheStorage  interface{}
-	ItemsProvider ports.Items
+	ItemsProvider ports.ItemsProvider
 }
 
-func NewItemsService(cacheTTL time.Duration, cache interface{}, storageProvider ports.Items) *ItemsService {
+func NewItemsService(cacheTTL time.Duration, cache interface{}, storageProvider ports.ItemsProvider) *ItemsService {
 	return &ItemsService{
 		CacheTTL:      cacheTTL,
 		CacheStorage:  cache,

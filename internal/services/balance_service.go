@@ -6,15 +6,19 @@ import (
 	"math"
 	"net/http"
 	"user_items/internal/domain/balance"
+	"user_items/internal/ports"
 )
 
 const centsMultiplier = 100
 
 type BalanceService struct {
+	repo ports.BalanceRepo
 }
 
-func NewBalanceService() *BalanceService {
-	return nil
+func NewBalanceService(repo ports.BalanceRepo) *BalanceService {
+	return &BalanceService{
+		repo: repo,
+	}
 }
 
 func (s *BalanceService) FromRequest(r *http.Request) (balance.WithdrawRequest, error) {
@@ -93,5 +97,9 @@ func (s *BalanceService) FromCents(cents int64) float64 {
 func (s *BalanceService) Withdraw(userId int, amountCents int64) (int64, error) {
 	// todo implement through the adapter
 
-	return 123123, nil
+	res, err := s.repo.Withdraw(1, 12505)
+	if err != nil {
+		return 0, err
+	}
+	return res, nil
 }

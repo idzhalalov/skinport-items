@@ -2,6 +2,6 @@ package ports
 
 import "user_items/internal/domain/item"
 
-type Items interface {
+type ItemsProvider interface {
 	Get(appId int64, cur string, tradeAble bool) (item.Items, error)
 }

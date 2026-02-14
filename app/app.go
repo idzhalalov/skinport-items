@@ -23,11 +23,14 @@ func Run(ctx context.Context) {
 			BaseUrl:        "foobar", // todo <- cfg <- .env
 			ApiVersionPath: "/api/v1",
 		})
+	balanceRepo := services.NewBalanceService(
+		&adapters.MockBalanceRepository{},
+	)
 
 	h := NewAppHandler(
 		&HandlerServicesContainer{
 			ItemsService:   itemsService,
-			BalanceService: nil,
+			BalanceService: balanceRepo,
 		})
 
 	// todo add supported methods explicitly
