@@ -8,24 +8,34 @@ import (
 	"github.com/redis/go-redis/v9"
 	"log"
 	"net/http"
+	"os"
 	"time"
 )
 
+func getenv(key, def string) string {
+	if v := os.Getenv(key); v != "" {
+		return v
+	}
+	return def
+}
+
 func Run(ctx context.Context) {
 	// todo app.cfg
+	redisAddr := getenv("REDIS_ADDR", "localhost:6379")
+	pgDsn := getenv("POSTGRES_DSN", "postgres://user:password@localhost:5432/user_items?sslmode=disable")
+	port := getenv("APP_PORT", "8080")
 
 	client := &http.Client{
 		Timeout: 5 * time.Second,
 	}
 
 	rdb := redis.NewClient(&redis.Options{
-		Addr: fmt.Sprintf("localhost:6379"), // todo <- cfg
+		Addr: fmt.Sprintf(redisAddr),
 	})
 	if err := rdb.Ping(ctx).Err(); err != nil {
 		log.Fatalf("redis ping failed: %v", err)
 	}
 
-	pgDsn := "postgres://user:password@localhost:5432/user_items?sslmode=disable"
 	pg, err := sql.Open("pgx", pgDsn)
 	if err != nil {
 		log.Fatalf("sql.Open failed: %v", err)
@@ -48,7 +58,7 @@ func Run(ctx context.Context) {
 	mux.HandleFunc("/api/v1/balance/transactions", h.Balance)
 
 	server := http.Server{
-		Addr:    ":8080", // todo <- cfg <- .env
+		Addr:    ":" + port,
 		Handler: mux,
 	}
 
