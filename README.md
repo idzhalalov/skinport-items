@@ -27,18 +27,26 @@ For more info look into `Makefile`
 
 ## API
 ### Base path: `/api/v1`
-- `GET /items` -
-Returns a list of items for a user
-- `GET /balance/:user_id` - 
-Returns current user balance
-- `DELETE /balance/:user_id` - 
-Charges the user balance (withdraw money)
-- `PUT /balance/:user_id` - 
-Tops up the user balance (deposit money)
 
-( ! ) `Amount`/`currency` and request body shape are 
-intentionally kept out of this doc 
-(will be defined in contracts)
+#### Get Items
+`GET /items` - Returns a list of items for a user
+
+#### Balance
+`POST /balance/transactions` - Charges the user balance (withdraw money)
+
+Request headers:
+```http request
+Idempotency-Key: <key>
+```
+Request body: 
+```json
+{
+  "user_id": 1, 
+  "type": "withdraw", // also: "deposit"
+  "amount": 10.5,
+  "currency": "EUR"
+}
+```
 
 ## TODO
 - ~~Define contracts, items retrieval via mock~~ 

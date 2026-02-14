@@ -32,7 +32,7 @@ func Run(ctx context.Context) {
 
 	// todo add supported methods explicitly
 	mux.HandleFunc("/api/v1/items", h.Items)
-	mux.HandleFunc("/api/v1/balance", h.Balance)
+	mux.HandleFunc("/api/v1/balance/transactions", h.Balance)
 
 	server := http.Server{
 		Addr:    ":8080", // todo <- cfg <- .env

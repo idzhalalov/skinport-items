@@ -3,6 +3,7 @@ package app
 import (
 	"encoding/json"
 	"net/http"
+	"user_items/internal/domain/balance"
 	"user_items/internal/services"
 )
 
@@ -12,7 +13,7 @@ type Handler struct {
 
 type HandlerServicesContainer struct {
 	ItemsService   *services.ItemsService
-	BalanceService interface{}
+	BalanceService *services.BalanceService
 }
 
 func NewAppHandler(services *HandlerServicesContainer) *Handler {
@@ -21,9 +22,17 @@ func NewAppHandler(services *HandlerServicesContainer) *Handler {
 	}
 }
 
+type BalanceService interface {
+	//Withdraw()
+	FromRequest(r *http.Request) (balance.WithdrawRequest, error)
+	//NewIdempotencyKey()
+	//CheckIdempotencyKey()
+}
+
 func (h *Handler) Items(w http.ResponseWriter, r *http.Request) {
 	// todo HTTP method matching
 
+	// http GET
 	res, err := h.ServiceContainer.ItemsService.Get()
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
@@ -36,6 +45,12 @@ func (h *Handler) Items(w http.ResponseWriter, r *http.Request) {
 func (h *Handler) Balance(w http.ResponseWriter, r *http.Request) {
 	// todo HTTP method matching
 
+	// http POST
+	req, err := h.ServiceContainer.BalanceService.FromRequest(r)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+	}
+
 	w.Header().Add("Content-Type", "application/json")
-	json.NewEncoder(w).Encode("user_id: 1")
+	json.NewEncoder(w).Encode(req)
 }
