@@ -41,7 +41,7 @@ intentionally kept out of this doc
 (will be defined in contracts)
 
 ## TODO
-- Define contracts, items retrieval via mock
+- ~~Define contracts, items retrieval via mock~~ 
 - Define contracts, balance operations via mock
 - Implement item retrieval
 - Implement balance operations
