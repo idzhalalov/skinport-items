@@ -8,6 +8,10 @@ balance.
 - PostgreSQL
 
 ## Run & manage (Makefile)
+```shell
+docker-compose up
+```
+
 Start the service locally:
 ```shell
 make run
@@ -51,11 +55,11 @@ Request body:
 ## TODO
 - ~~Define contracts, items retrieval via mock~~ 
 - ~~Define contracts, balance operations via mock~~
-- Implement item retrieval
+- ~~Implement item retrieval~~
 - Implement balance operations
 - ~~Storage ports, contracts~~
 - Implement PG connect, migrations(?), queries 
 - Ensure atomic withdrawals (no negative balance etc)
-- Cache
+- ~~Cache~~
 - check against the task reqs 
-- (!) Take into account the Skinport rate limit
+- ~~Take into account the Skinport rate limit~~
