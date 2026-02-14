@@ -1,10 +1,73 @@
 package adapters
 
-type ItemsSkinport struct {
-	BaseUrl        string
-	ApiVersionPath string
-	// todo RateLimit int
-	// todo RateLimitSec int (60 * 5 - in min)
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"github.com/andybalholm/brotli"
+	"golang.org/x/time/rate"
+	"io"
+	"net/http"
+	"user_items/internal/domain/item"
+)
+
+type SkinportConfig struct {
+	BaseURL   string
+	AppID     string
+	Currency  string
+	TradeAble string
+}
+
+type ItemsProviderSkinport struct {
+	cfg     SkinportConfig
+	client  *http.Client
+	limiter *rate.Limiter
+}
+
+func NewItemsProviderSkinport(cfg SkinportConfig, client *http.Client) *ItemsProviderSkinport {
+	l := rate.NewLimiter(rate.Limit(8.0/300.0), 8) // Respectively to https://docs.skinport.com/items doc
+
+	return &ItemsProviderSkinport{
+		cfg:     cfg,
+		client:  client,
+		limiter: l,
+	}
 }
 
 const acceptEncodingHeader = "br"
+
+func (ip *ItemsProviderSkinport) Get(c context.Context) (item.Items, error) {
+	res := make(item.Items, 0)
+	if err := ip.limiter.Wait(c); err != nil {
+		return res, err
+	}
+
+	req, _ := http.NewRequestWithContext(c, http.MethodGet, ip.cfg.BaseURL, nil)
+	req.Header.Set("Accept-Encoding", acceptEncodingHeader)
+	resp, err := ip.client.Do(req)
+	if err != nil {
+		return res, err
+	}
+	res, err = decodeBody(resp)
+	if err != nil {
+		return res, err
+	}
+
+	return res, nil
+}
+
+func decodeBody(resp *http.Response) (item.Items, error) {
+	defer resp.Body.Close()
+
+	var reader io.Reader = resp.Body
+	if resp.Header.Get("Content-Encoding") == "br" {
+		reader = brotli.NewReader(resp.Body)
+	}
+
+	var items item.Items
+	if err := json.NewDecoder(reader).Decode(&items); err != nil {
+		return nil, fmt.Errorf("failed to decode skinport response: %w", err)
+	}
+
+	return items, nil
+}
