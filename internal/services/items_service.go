@@ -37,9 +37,11 @@ func (s *ItemsService) ToItemResponse(items item.Items) ([]item.ResponseItem, er
 
 	for _, it := range items {
 		r = append(r, item.ResponseItem{
-			Item:                 it,
-			MinTradeablePrice:    41.232, // todo Item min price placeholder
-			MinNonTradeablePrice: 40.232,
+			Item: it,
+			MinimalPrice: item.ResponseItemMinimalPrice{
+				TradeablePrice:    41.23, // todo Item min price placeholder
+				NonTradeablePrice: 42.44,
+			},
 		})
 	}
 
