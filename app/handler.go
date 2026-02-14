@@ -37,6 +37,7 @@ func (h *Handler) Items(w http.ResponseWriter, r *http.Request) {
 	res, err := h.serviceContainer.itemsService.Get(r.Context())
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
 	}
 
 	w.Header().Add("Content-Type", "application/json")

@@ -8,14 +8,17 @@ import (
 	"golang.org/x/time/rate"
 	"io"
 	"net/http"
+	"net/url"
 	"user_items/internal/domain/item"
 )
 
 type SkinportConfig struct {
-	BaseURL   string
-	AppID     string
-	Currency  string
-	TradeAble string
+	BaseURL      string
+	AppID        string
+	Currency     string
+	TradeAble    string
+	ClientID     string
+	ClientSecret string
 }
 
 type ItemsProviderSkinport struct {
@@ -42,15 +45,43 @@ func (ip *ItemsProviderSkinport) Get(c context.Context) (item.Items, error) {
 		return res, err
 	}
 
-	req, _ := http.NewRequestWithContext(c, http.MethodGet, ip.cfg.BaseURL, nil)
+	u, err := url.Parse(ip.cfg.BaseURL)
+	if err != nil {
+		return res, fmt.Errorf("invalid base url: %w", err)
+	}
+
+	// Config params
+	q := u.Query()
+	if ip.cfg.AppID != "" {
+		q.Set("app_id", ip.cfg.AppID)
+	}
+	if ip.cfg.Currency != "" {
+		q.Set("currency", ip.cfg.Currency)
+	}
+	if ip.cfg.TradeAble != "" {
+		q.Set("tradable", ip.cfg.TradeAble)
+	}
+	u.RawQuery = q.Encode()
+
+	req, _ := http.NewRequestWithContext(c, http.MethodGet, u.String(), nil)
 	req.Header.Set("Accept-Encoding", acceptEncodingHeader)
 
-	// todo process query params from config & add to the query string
+	// Auth
+	if ip.cfg.ClientID == "" || ip.cfg.ClientSecret == "" {
+		return res, fmt.Errorf("missing skinport credentials")
+	}
+	req.SetBasicAuth(ip.cfg.ClientID, ip.cfg.ClientSecret)
 
 	resp, err := ip.client.Do(req)
 	if err != nil {
 		return res, err
 	}
+	if resp.StatusCode != http.StatusOK {
+		defer resp.Body.Close()
+		b, _ := io.ReadAll(resp.Body)
+		return nil, fmt.Errorf("skinport http %d: %s", resp.StatusCode, string(b))
+	}
+
 	res, err = decodeBody(resp)
 	if err != nil {
 		return res, err

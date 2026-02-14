@@ -19,7 +19,7 @@ func newItemsProvMock() ports.ItemsProvider {
 
 func newItemsProv(client *http.Client) ports.ItemsProvider {
 	cfg := adapters.SkinportConfig{
-		BaseURL:   "",
+		BaseURL:   "https://api.skinport.com/v1/items",
 		AppID:     "",
 		Currency:  "",
 		TradeAble: "",
@@ -29,9 +29,8 @@ func newItemsProv(client *http.Client) ports.ItemsProvider {
 }
 
 func newServicesContainer(client *http.Client) *HandlerServicesContainer {
-
-	itemsProv := newItemsProvMock()
-	//itemsProv := newItemsProv(client)
+	//itemsProv := newItemsProvMock()
+	itemsProv := newItemsProv(client)
 
 	itemsService := services.NewItemsService(
 		500,
