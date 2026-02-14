@@ -65,7 +65,7 @@ func (h *Handler) Balance(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	newBalanceCents, err := h.serviceContainer.balanceService.Withdraw(req.UserId, amountCents)
+	newBalanceCents, err := h.serviceContainer.balanceService.Withdraw(r.Context(), req.UserId, amountCents)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusBadRequest)
 		return

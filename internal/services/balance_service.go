@@ -1,6 +1,7 @@
 package services
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"math"
@@ -94,10 +95,8 @@ func (s *BalanceService) FromCents(cents int64) float64 {
 	return float64(cents) / centsMultiplier
 }
 
-func (s *BalanceService) Withdraw(userId int, amountCents int64) (int64, error) {
-	// todo implement through the adapter
-
-	res, err := s.repo.Withdraw(1, 12505)
+func (s *BalanceService) Withdraw(c context.Context, userId int, amountCents int64) (int64, error) {
+	res, err := s.repo.Withdraw(c, userId, amountCents)
 	if err != nil {
 		return 0, err
 	}
