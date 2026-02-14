@@ -5,38 +5,19 @@ import (
 	"fmt"
 	"log"
 	"net/http"
-	"user_items/internal/adapters"
-	"user_items/internal/services"
+	"time"
 )
 
 func Run(ctx context.Context) {
 	// todo app.cfg
-
 	// todo init db con
 
+	client := &http.Client{
+		Timeout: 5 * time.Second,
+	}
+
 	mux := http.NewServeMux()
-
-	itemsProv := adapters.NewItemsSkinportMock(
-		adapters.SkinportConfig{
-			BaseURL:   "",
-			AppID:     "",
-			Currency:  "",
-			TradeAble: "",
-		})
-	itemsService := services.NewItemsService(
-		500,
-		nil,
-		itemsProv,
-	)
-	balanceRepo := services.NewBalanceService(
-		&adapters.MockBalanceRepository{},
-	)
-
-	h := NewAppHandler(
-		&HandlerServicesContainer{
-			itemsService:   itemsService,
-			balanceService: balanceRepo,
-		})
+	h := NewAppHandler(newServicesContainer(client))
 
 	// todo add supported methods explicitly
 	mux.HandleFunc("/api/v1/items", h.Items)

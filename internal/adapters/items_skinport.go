@@ -44,6 +44,9 @@ func (ip *ItemsProviderSkinport) Get(c context.Context) (item.Items, error) {
 
 	req, _ := http.NewRequestWithContext(c, http.MethodGet, ip.cfg.BaseURL, nil)
 	req.Header.Set("Accept-Encoding", acceptEncodingHeader)
+
+	// todo process query params from config & add to the query string
+
 	resp, err := ip.client.Do(req)
 	if err != nil {
 		return res, err
