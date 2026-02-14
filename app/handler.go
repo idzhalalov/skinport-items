@@ -23,10 +23,10 @@ func NewAppHandler(services *HandlerServicesContainer) *Handler {
 }
 
 type BalanceService interface {
-	//Withdraw()
 	FromRequest(r *http.Request) (balance.WithdrawRequest, error)
 	ValidateIdempotencyKey(r *http.Request) error
-	//CheckIdempotencyKey()
+	ToCents(amount float64) (int64, error)
+	FromCents(cents int64) float64
 }
 
 func (h *Handler) Items(w http.ResponseWriter, r *http.Request) {
@@ -57,7 +57,11 @@ func (h *Handler) Balance(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// todo to cents
+	amountCents, err := h.ServiceContainer.BalanceService.ToCents(req.Amount)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
 
 	// todo withdraw
 

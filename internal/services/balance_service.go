@@ -3,9 +3,12 @@ package services
 import (
 	"encoding/json"
 	"fmt"
+	"math"
 	"net/http"
 	"user_items/internal/domain/balance"
 )
+
+const centsMultiplier = 100
 
 type BalanceService struct {
 }
@@ -14,7 +17,7 @@ func NewBalanceService() *BalanceService {
 	return nil
 }
 
-func (service *BalanceService) FromRequest(r *http.Request) (balance.WithdrawRequest, error) {
+func (s *BalanceService) FromRequest(r *http.Request) (balance.WithdrawRequest, error) {
 	var req balance.WithdrawRequest
 
 	if r.Body == nil {
@@ -29,14 +32,14 @@ func (service *BalanceService) FromRequest(r *http.Request) (balance.WithdrawReq
 		return req, fmt.Errorf("invalid json: %w", err)
 	}
 
-	if err := service.validate(&req); err != nil {
+	if err := s.validate(&req); err != nil {
 		return balance.WithdrawRequest{}, fmt.Errorf("invalid json: %w", err)
 	}
 
 	return req, nil
 }
 
-func (service *BalanceService) validate(req *balance.WithdrawRequest) error {
+func (s *BalanceService) validate(req *balance.WithdrawRequest) error {
 	if req.UserId <= 0 {
 		return fmt.Errorf("invalid user_id")
 	}
@@ -58,7 +61,7 @@ func (service *BalanceService) validate(req *balance.WithdrawRequest) error {
 	return nil
 }
 
-func (service *BalanceService) ValidateIdempotencyKey(r *http.Request) error {
+func (s *BalanceService) ValidateIdempotencyKey(r *http.Request) error {
 	key := r.Header.Get("Idempotency-Key")
 	if key == "" {
 		return fmt.Errorf("missing Idempotency-Key header")
@@ -67,4 +70,22 @@ func (service *BalanceService) ValidateIdempotencyKey(r *http.Request) error {
 	// todo implement here: check, races etc
 
 	return nil
+}
+
+func (s *BalanceService) ToCents(amount float64) (int64, error) {
+	if amount <= 0 {
+		return 0, fmt.Errorf("amount must be greater than 0")
+	}
+
+	cents := math.Round(amount * centsMultiplier)
+
+	if cents > math.MaxInt64 {
+		return 0, fmt.Errorf("amount too large")
+	}
+
+	return int64(cents), nil
+}
+
+func (s *BalanceService) FromCents(cents int64) float64 {
+	return float64(cents) / centsMultiplier
 }
