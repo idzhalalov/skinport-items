@@ -1,6 +1,7 @@
 package app
 
 import (
+	"database/sql"
 	"github.com/redis/go-redis/v9"
 	"net/http"
 	"time"
@@ -31,17 +32,13 @@ func newItemsProv(client *http.Client) ports.ItemsProvider {
 }
 
 func newCache(rdb *redis.Client) ports.ItemsCache {
-	//return adapters.NewDummyCache()
-
 	return adapters.NewRedisCache(rdb, time.Minute*5)
 }
 
-func newServicesContainer(client *http.Client, rdb *redis.Client) *HandlerServicesContainer {
-	itemsProv := newItemsProvMock()
-	//itemsProv := newItemsProv(client)
+func newServicesContainer(client *http.Client, rdb *redis.Client, pg *sql.DB) *HandlerServicesContainer {
+	itemsProv := newItemsProvMock() // SkinPort: itemsProv := newItemsProv(client)
 
-	//cacheProv := newCache()
-	cacheProv := newCache(rdb)
+	cacheProv := newCache(rdb) // Mock: return adapters.NewDummyCache()
 
 	itemsService := services.NewItemsService(
 		500,
@@ -50,7 +47,7 @@ func newServicesContainer(client *http.Client, rdb *redis.Client) *HandlerServic
 	)
 
 	balanceRepo := services.NewBalanceService(
-		&adapters.MockBalanceRepository{},
+		adapters.NewBalanceRepositoryPG(pg), // Mock: &adapters.MockBalanceRepository{},
 	)
 
 	return &HandlerServicesContainer{

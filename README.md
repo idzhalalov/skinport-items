@@ -8,10 +8,23 @@ balance.
 - PostgreSQL
 
 ## Run & manage (Makefile)
+
+Create a config file
+```shell
+cp ./.env.todo ./.env 
+```
+
+### From scratch
 ```shell
 docker-compose up
 ```
 
+Create DB tables by running
+```shell
+make db-reset
+```
+
+### Common commands
 Start the service locally:
 ```shell
 make run
